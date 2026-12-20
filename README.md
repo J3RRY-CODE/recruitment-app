@@ -1,6 +1,10 @@
-﻿# RecruitFlow
+# RecruitFlow
 
 RecruitFlow is a React + Vite recruitment platform with public job browsing, job details, applications, and recruiter/candidate workspaces. The browser app uses Supabase Auth and Postgres when configured. Database access is limited by the included Row Level Security migration.
+
+## Project origin
+
+RecruitFlow originated as a recruitment learning project focused on React, UI/UX design and practical recruitment workflows. The repository later expanded to the implementation and database setup documented below. This README describes the current implementation and should be used for setup and deployment instructions.
 
 ## Environment setup
 
@@ -22,19 +26,18 @@ npm run dev
 
 ## Database setup
 
-1. Open your Supabase project’s SQL Editor.
-2. Review and run `supabase/migrations/202610120001_recruitflow.sql`.
-3. In Supabase Table Editor, verify `profiles`, `jobs`, and `applications` exist and that RLS is enabled on all three. The app does not create or verify hosted tables automatically.
-4. Auth signup creates a candidate profile through a database trigger. A requested recruiter account type from the browser is only metadata and never grants recruiter privileges.
-5. To authorize a recruiter, an existing project administrator must independently verify the account and run a statement such as the following in the SQL Editor, replacing the email with the verified account:
+Before applying database changes to an existing Supabase project:
 
-```sql
-update public.profiles
-set role = 'recruiter'
-where email = 'verified-recruiter@example.com';
-```
+1. Confirm that the project has a recoverable backup.
+2. Inspect the live schema, migration history, RLS policies, grants, functions, triggers, constraints and indexes.
+3. Compare the live database with the checked-in migration files.
+4. Use a reviewed migration plan and an isolated staging database before any approved production migration.
 
-Do not let users run this statement through the public app. The browser cannot update the `role` column. The unique constraint on `(job_id, candidate_id)` prevents duplicate applications in the database.
+The files `supabase/migrations/202610120001_recruitflow.sql` and `supabase/migrations/202611290002_completion.sql` are checked-in migration proposals for the project baseline. They must not be assumed to have been applied in production. Do not rerun the initial migration or run migration repair until live-schema equivalence is established.
+
+Auth signup creates a candidate profile through a database trigger. A requested recruiter account type from the browser is metadata and never grants recruiter privileges. Recruiter authorization must be performed through an approved, administrator-controlled authorization process; do not grant privileges directly through a public route or client-side role update.
+
+The unique constraint on `(job_id, candidate_id)` prevents duplicate applications in the database.
 
 The migration grants public users read access only to open job listings. Recruiters can manage only their own listings and review applications for those jobs. Candidates can apply to open jobs and read only their own applications. Policies and grants intentionally limit writes; do not disable RLS or expose a service key to bypass them.
 
