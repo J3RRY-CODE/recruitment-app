@@ -6,7 +6,7 @@ import { useAuth } from '../auth/useAuth'
 function JobDetails() {
   const { jobId } = useParams()
   const { jobs, applications, loading, error, addApplication } = useRecruitFlowData()
-  const { user, profile } = useAuth()
+  const { user, profile, hasRole } = useAuth()
   const job = jobs.find((item) => item.id === jobId)
   const [showForm, setShowForm] = useState(false)
   const [coverLetter, setCoverLetter] = useState('')
@@ -33,9 +33,9 @@ function JobDetails() {
       <article className="job-detail-card"><p className="dashboard-eyebrow">{job.department.toUpperCase()} · {job.status.toUpperCase()}</p><h1>{job.title}</h1><div className="job-detail-meta"><span>{job.location}</span><span>{job.type}</span></div><div className="job-detail-description"><h2>About this role</h2><p>{job.description || 'Details for this role will be added soon.'}</p></div>
         {job.status === 'Open' ? <>
           {!user && <p className="application-feedback"> <Link to="/login">Log in</Link> or <Link to="/signup">create an account</Link> with candidate access to apply.</p>}
-          {user && profile?.role === 'candidate' && hasApplied && <p className="application-feedback success">You have already applied for this role.</p>}
-          {user && profile?.role === 'candidate' && !hasApplied && !showForm && <button type="button" className="new-job-button" onClick={() => setShowForm(true)}>Apply for this job</button>}
-          {user && profile?.role === 'recruiter' && <p className="application-feedback">Recruiter accounts cannot submit candidate applications.</p>}
+          {user && hasRole('candidate') && hasApplied && <p className="application-feedback success">You have already applied for this role.</p>}
+          {user && hasRole('candidate') && !hasApplied && !showForm && <button type="button" className="new-job-button" onClick={() => setShowForm(true)}>Apply for this job</button>}
+          {user && hasRole('recruiter') && !hasRole('candidate') && <p className="application-feedback">Recruiter accounts cannot submit candidate applications.</p>}
           {message && <div className={`application-feedback ${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>{message.text}{message.type === 'success' && <Link to="/candidate" className="application-dashboard-link">Open Candidate Dashboard</Link>}</div>}
           {showForm && <form className="application-form" onSubmit={handleSubmit}><h2>Apply for this role</h2><p>Applying as {profile?.full_name} ({profile?.email}).</p><label>Short note (optional)<textarea value={coverLetter} onChange={(event) => setCoverLetter(event.target.value)} rows="4" placeholder="Share why this role interests you." /></label><div className="job-form-actions"><button type="button" className="cancel-button" onClick={() => setShowForm(false)}>Cancel</button><button type="submit" className="new-job-button" disabled={busy}>{busy ? 'Submitting…' : 'Submit application'}</button></div></form>}
         </> : <p className="application-feedback error">This job is {job.status.toLowerCase()} and is not accepting applications.</p>}

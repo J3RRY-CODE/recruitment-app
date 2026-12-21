@@ -35,6 +35,8 @@ Before applying database changes to an existing Supabase project:
 
 The files `supabase/migrations/202610120001_recruitflow.sql` and `supabase/migrations/202611290002_completion.sql` are checked-in migration proposals for the project baseline. They must not be assumed to have been applied in production. Do not rerun the initial migration or run migration repair until live-schema equivalence is established.
 
+The files under `supabase/proposals/` are staging-only migration drafts for application withdrawal and multi-role administration. They are not part of the normal migration runner and must not be applied until each draft is reviewed against the reconciled live schema.
+
 Auth signup creates a candidate profile through a database trigger. A requested recruiter account type from the browser is metadata and never grants recruiter privileges. Recruiter authorization must be performed through an approved, administrator-controlled authorization process; do not grant privileges directly through a public route or client-side role update.
 
 The unique constraint on `(job_id, candidate_id)` prevents duplicate applications in the database.

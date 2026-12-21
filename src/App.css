@@ -994,3 +994,6 @@ h1 {
 .application-detail-modal h3 { margin: 18px 0 7px; }
 .application-cover-letter { min-height: 70px; padding: 12px; border-radius: 8px; background: rgba(255,255,255,.03); color: #b8c0d0; line-height: 1.6; white-space: pre-wrap; }
 .delete-job-button { color: #ff9e9e !important; }
+.confirm-dialog { max-width: 460px; }
+.confirm-dialog-description { color: #b8c0d0; line-height: 1.6; }
+.danger-action { background: #dc4a67; }

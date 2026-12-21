@@ -9,5 +9,19 @@ export function normalizeApplicationStatus(status = '') {
   if (value === 'shortlisted') return 'Shortlisted'
   if (value === 'rejected') return 'Rejected'
   if (value === 'hired') return 'Hired'
+  if (value === 'withdrawn') return 'Withdrawn'
   return 'Pending'
+}
+
+export function canRecruiterTransition(currentStatus, nextStatus) {
+  const current = normalizeApplicationStatus(currentStatus).toLowerCase()
+  const next = normalizeApplicationStatus(nextStatus).toLowerCase()
+
+  if (current === 'pending') {
+    return next === 'shortlisted' || next === 'rejected'
+  }
+  if (current === 'shortlisted') {
+    return next === 'rejected' || next === 'hired'
+  }
+  return false
 }

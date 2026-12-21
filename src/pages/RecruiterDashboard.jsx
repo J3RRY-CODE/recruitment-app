@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useRecruitFlowData } from '../data/useRecruitFlowData'
+import { canRecruiterTransition } from '../lib/applicationTransitions'
 
 function RecruiterDashboard() {
   const { jobs, applications, updateApplicationStatus, loading, error, refresh } = useRecruitFlowData()
@@ -60,7 +61,7 @@ function RecruiterDashboard() {
                     <div className="application-row recruiter-application-row" key={application.id}>
                       <span className="recruiter-candidate-name">{application.candidateName}<small>{application.candidateEmail}</small></span>
                       <span>{job ? <Link to={`/jobs/${job.id}`}>{job.title}</Link> : 'Job listing unavailable'}</span>
-                      <label className="recruiter-status-label"><span className="visually-hidden">Status for {application.candidateName}</span><select value={application.status} onChange={(event) => updateApplicationStatus(application.id, event.target.value)}><option>Pending</option><option>Shortlisted</option><option>Rejected</option><option>Hired</option></select></label>
+                      <label className="recruiter-status-label"><span className="visually-hidden">Status for {application.candidateName}</span><select value={application.status} onChange={(event) => updateApplicationStatus(application.id, event.target.value, application.status)}><option>Pending</option>{['Shortlisted', 'Rejected', 'Hired'].map((status) => <option key={status} disabled={!canRecruiterTransition(application.status, status)}>{status}</option>)}</select></label>
                       <button type="button" className="application-view-button" onClick={() => setSelectedApplication(application)}>Open</button>
                     </div>
                   )

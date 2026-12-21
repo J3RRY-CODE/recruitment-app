@@ -7,6 +7,7 @@ const Login = lazy(() => import('./pages/Login'))
 const Signup = lazy(() => import('./pages/Signup'))
 const RecruiterDashboard = lazy(() => import('./pages/RecruiterDashboard'))
 const CandidateDashboard = lazy(() => import('./pages/CandidateDashboard'))
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
 const Jobs = lazy(() => import('./pages/Jobs'))
 const JobDetails = lazy(() => import('./pages/JobDetails'))
 const Careers = lazy(() => import('./pages/Careers'))
@@ -31,6 +32,7 @@ function App() {
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/recruiter" element={<ProtectedRoute role="recruiter"><RecruiterDashboard /></ProtectedRoute>} />
               <Route path="/candidate" element={<ProtectedRoute role="candidate"><CandidateDashboard /></ProtectedRoute>} />
+              <Route path="/admin" element={<ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>} />
               <Route path="/jobs" element={<ProtectedRoute role="recruiter"><Jobs /></ProtectedRoute>} />
               <Route path="/careers" element={<Careers />} />
               <Route path="/jobs/:jobId" element={<JobDetails />} />

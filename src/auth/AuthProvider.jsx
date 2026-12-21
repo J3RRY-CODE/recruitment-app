@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase, supabaseConfigured } from '../lib/supabaseClient'
 import { AuthContext } from './AuthContext'
+import { hasMembership, normalizeMemberships } from './roleUtils'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -8,6 +9,9 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState('')
+  const [memberships, setMemberships] = useState([])
+  const [membershipLoading, setMembershipLoading] = useState(false)
+  const [membershipError, setMembershipError] = useState('')
 
   useEffect(() => {
     if (!supabaseConfigured) return undefined
@@ -36,12 +40,16 @@ export function AuthProvider({ children }) {
   const refreshProfile = useCallback(async () => {
     if (!supabase || !userId) {
       setProfile(null)
+      setMemberships([])
       setProfileLoading(false)
+      setMembershipLoading(false)
       return null
     }
 
     setProfileLoading(true)
+    setMembershipLoading(true)
     setProfileError('')
+    setMembershipError('')
     const { data, error } = await supabase
       .from('profiles')
       .select('id, full_name, email, role')
@@ -54,11 +62,27 @@ export function AuthProvider({ children }) {
     } else if (!data) {
       setProfileError('Your profile is not available. Apply the database migration, then sign in again.')
       setProfile(null)
+      setMemberships([])
     } else {
       setProfile(data)
       setProfileError('')
+
+      const { data: roleRows, error: roleError } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+
+      if (roleError) {
+        if (roleError.code !== '42P01' && roleError.code !== 'PGRST205') {
+          setMembershipError(roleError.message)
+        }
+        setMemberships(normalizeMemberships(null, data.role))
+      } else {
+        setMemberships(normalizeMemberships(roleRows, data.role))
+      }
     }
     setProfileLoading(false)
+    setMembershipLoading(false)
     return data
   }, [userId])
 
@@ -119,6 +143,10 @@ export function AuthProvider({ children }) {
     user: session?.user || null,
     profile,
     role: profile?.role || null,
+    memberships,
+    membershipLoading,
+    membershipError,
+    hasRole: (role) => hasMembership(memberships, role),
     authLoading,
     profileLoading,
     profileError,
@@ -129,7 +157,7 @@ export function AuthProvider({ children }) {
     resetPassword,
     updatePassword,
     updateProfile,
-  }), [session, profile, authLoading, profileLoading, profileError, refreshProfile, signUp, signIn, signOut, resetPassword, updatePassword, updateProfile])
+  }), [session, profile, memberships, membershipLoading, membershipError, authLoading, profileLoading, profileError, refreshProfile, signUp, signIn, signOut, resetPassword, updatePassword, updateProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

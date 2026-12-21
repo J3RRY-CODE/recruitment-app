@@ -2,6 +2,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { supabase, supabaseConfigured } from '../lib/supabaseClient'
+import { normalizeMemberships } from '../auth/roleUtils'
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false)
@@ -27,7 +28,14 @@ function Login() {
           .select('role')
           .eq('id', sessionData.session.user.id)
           .maybeSingle()
-        if (profile?.role) destination = profile.role === 'recruiter' ? '/recruiter' : '/candidate'
+        const { data: roleRows } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', sessionData.session.user.id)
+        const memberships = normalizeMemberships(roleRows, profile?.role)
+        if (memberships.includes('admin')) destination = '/admin'
+        else if (memberships.includes('recruiter')) destination = '/recruiter'
+        else destination = '/candidate'
       }
       navigate(destination, { replace: true })
     } catch (requestError) {
